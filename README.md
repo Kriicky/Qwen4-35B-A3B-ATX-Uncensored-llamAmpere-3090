@@ -4,6 +4,23 @@
 
 ![llamAmpere speed](charts/speed.gif)
 
+## Speed: llama.cpp vs llamAmpere
+
+Same RTX 3090, same 262k context, thinking off, same harness through llama-swap. I started this project on stock llama.cpp with the OpenUncensored Q4_K_M and a
+`--cpu-moe` expert cache, and I was fairly happy with ~100 tok/s. Then I moved to llamAmpere:
+
+![llama.cpp vs llamAmpere](charts/vs_llamacpp.png)
+
+| | llama.cpp (OU Q4_K_M) | llamAmpere + this model | |
+|---|---:|---:|---:|
+| Decode, code | 102 tok/s | **248 tok/s** | **2.4x** |
+| Decode at 232k tokens of context | 44 tok/s | **106 tok/s** | **2.4x** |
+| Prefill, 232k-token prompt | 1,077 tok/s | **4,700 tok/s** | **4.4x** |
+
+Over 2.4x faster to generate and more than 4x faster to read your prompt, on the same card, with the context still maxed at 262k. A 200k-token document that took about three minutes to ingest now takes under a minute, and in the agent loop each turn starts in about 1.6 s. Honestly, llama.cpp never stood a chance once the Ampere-specific kernels, built-in MTP and the 4-bit KV cache showed up.
+
+Fair-play notes: the llama.cpp row used the OU Q4_K_M quant (bigger than this 4.6 bpw quant, with experts partly in system RAM), so part of the gap is the quant and part is the engine. On the same OU Q4_K_M weights, llamAmpere alone is already about 1.5x faster than llama.cpp (153 vs 102 tok/s in the same harness).
+
 A fork of [jakeatx/Qwen4-35B-A3B-ATX-24GB-4.6bpw-GGUF](https://huggingface.co/jakeatx/Qwen4-35B-A3B-ATX-24GB-4.6bpw-GGUF)
 with the **OpenUncensored** refusal edit applied at load time as a GGUF LoRA. The ATX quant is unchanged (stock-aligned,
 built-in MTP); the edit is a rank-2 adapter on 78 tensors that was converted from the OpenUncensored PEFT adapter.
@@ -27,23 +44,6 @@ llama-server -m Qwen4-35B-A3B-ATX-24GB-4.6bpw.gguf --ple qwen4_ple_q8_0.gguf \
   -ctk sjkvarn4 -ctv sjkvarn4 -fa on --jinja -np 1 -c 262144 \
   --lora ou-lora-lin.gguf
 ```
-
-## Speed: llama.cpp vs llamAmpere
-
-Same RTX 3090, same 262k context, thinking off, same harness through llama-swap. I started this project on stock llama.cpp with the OpenUncensored Q4_K_M and a
-`--cpu-moe` expert cache, and I was fairly happy with ~100 tok/s. Then I moved to llamAmpere:
-
-![llama.cpp vs llamAmpere](charts/vs_llamacpp.png)
-
-| | llama.cpp (OU Q4_K_M) | llamAmpere + this model | |
-|---|---:|---:|---:|
-| Decode, code | 102 tok/s | **248 tok/s** | **2.4x** |
-| Decode at 232k tokens of context | 44 tok/s | **106 tok/s** | **2.4x** |
-| Prefill, 232k-token prompt | 1,077 tok/s | **4,700 tok/s** | **4.4x** |
-
-Over 2.4x faster to generate and more than 4x faster to read your prompt, on the same card, with the context still maxed at 262k. A 200k-token document that took about three minutes to ingest now takes under a minute, and in the agent loop each turn starts in about 1.6 s. Honestly, llama.cpp never stood a chance once the Ampere-specific kernels, built-in MTP and the 4-bit KV cache showed up.
-
-Fair-play notes: the llama.cpp row used the OU Q4_K_M quant (bigger than this 4.6 bpw quant, with experts partly in system RAM), so part of the gap is the quant and part is the engine. On the same OU Q4_K_M weights, llamAmpere alone is already about 1.5x faster than llama.cpp (153 vs 102 tok/s in the same harness).
 
 ## Results
 
