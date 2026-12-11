@@ -1,5 +1,7 @@
 # Qwen4-35B-A3B ATX 24GB 4.6bpw, Uncensored (llamAmpere, RTX 3090)
 
+> **A note from the author:** I'm new to uncensoring models. This is a quick experiment: I took the OpenUncensored edit and applied it to jakeatx's fast ATX quant as a runtime LoRA, then measured what came out. It should be possible to reduce the remaining refusals further and to gain more performance, for example by merging the edit properly into the weights, tuning it for this quant, or doing a real fidelity (KLD) check. I'd greatly appreciate it if someone more experienced in this field made a better version than I can at the moment. Feedback, issues and pull requests are very welcome.
+
 A fork of [jakeatx/Qwen4-35B-A3B-ATX-24GB-4.6bpw-GGUF](https://huggingface.co/jakeatx/Qwen4-35B-A3B-ATX-24GB-4.6bpw-GGUF)
 with the **OpenUncensored** refusal edit applied at load time as a GGUF LoRA. The ATX quant is unchanged (stock-aligned,
 built-in MTP); the edit is a rank-2 adapter on 78 tensors that was converted from the OpenUncensored PEFT adapter.
