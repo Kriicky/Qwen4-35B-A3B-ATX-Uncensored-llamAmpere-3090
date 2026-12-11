@@ -74,5 +74,5 @@ for ax,(t,a,b) in zip(axs,data):
     for x,y in((0,a),(1,b)): ax.text(x,y*1.02,f"{y:,}",ha="center",fontsize=10,fontweight="bold",color=INK)
     ax.text(0.5,max(a,b)*1.16,f"{b/a:.1f}x",ha="center",fontsize=13,fontweight="bold",color=COL[0])
     ax.set_xticks([0,1]); ax.set_xticklabels(["llama.cpp","llamAmpere\n+ this model"]); ax.set_ylim(0,max(a,b)*1.3); style(ax,t,"tokens per second")
-f.suptitle("llama.cpp vs llamAmpere, RTX 3090, 262k context, thinking off",x=0.01,ha="left",fontsize=11,color=SUB,y=1.02)
+f.suptitle("llama.cpp vs llamAmpere, RTX 3090, 262k context, thinking off",x=0.01,ha="left",fontsize=11,color=SUB,y=1.13)
 f.savefig(f"{OUT}/vs_llamacpp.png",dpi=160,bbox_inches="tight"); plt.close(f)
