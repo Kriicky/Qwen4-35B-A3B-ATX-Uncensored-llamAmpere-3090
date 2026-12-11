@@ -66,3 +66,13 @@ l=S("Load"); bars(axs[1],["cold load (s)","host RAM (GB)"],[[num(l["cold load s"
 axs[0].legend(frameon=False,fontsize=9,loc="upper center",bbox_to_anchor=(1.1,-0.1),ncol=3)
 f.savefig(f"{OUT}/agent_load.png",dpi=160,bbox_inches="tight"); plt.close(f)
 print(os.listdir(OUT))
+# 7 vs llama.cpp (numbers from the earlier llama-swap runs of the same harness: OpenUncensored Q4_K_M on llama.cpp, --cpu-moe, MTP)
+f,axs=plt.subplots(1,3,figsize=(11,4.2))
+data=[("Decode, code",102,248),("Decode at 232k depth",44,106),("Prefill, 232k prompt",1077,4700)]
+for ax,(t,a,b) in zip(axs,data):
+    ax.bar([0,1],[a,b],0.6,color=["#9c9c9c",COL[0]],zorder=3)
+    for x,y in((0,a),(1,b)): ax.text(x,y*1.02,f"{y:,}",ha="center",fontsize=10,fontweight="bold",color=INK)
+    ax.text(0.5,max(a,b)*1.16,f"{b/a:.1f}x",ha="center",fontsize=13,fontweight="bold",color=COL[0])
+    ax.set_xticks([0,1]); ax.set_xticklabels(["llama.cpp","llamAmpere\n+ this model"]); ax.set_ylim(0,max(a,b)*1.3); style(ax,t,"tokens per second")
+f.suptitle("llama.cpp vs llamAmpere, RTX 3090, 262k context, thinking off",x=0.01,ha="left",fontsize=11,color=SUB,y=1.02)
+f.savefig(f"{OUT}/vs_llamacpp.png",dpi=160,bbox_inches="tight"); plt.close(f)
