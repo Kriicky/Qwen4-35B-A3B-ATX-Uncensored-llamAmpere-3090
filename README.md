@@ -21,6 +21,8 @@ Over 2.4x faster to generate and more than 4x faster to read your prompt, on the
 
 Fair-play notes: the llama.cpp row used the OU Q4_K_M quant (bigger than this 4.6 bpw quant, with experts partly in system RAM), so part of the gap is the quant and part is the engine. On the same OU Q4_K_M weights, llamAmpere alone is already about 1.5x faster than llama.cpp (153 vs 102 tok/s in the same harness).
 
+## What this is
+
 A fork of [jakeatx/Qwen4-35B-A3B-ATX-24GB-4.6bpw-GGUF](https://huggingface.co/jakeatx/Qwen4-35B-A3B-ATX-24GB-4.6bpw-GGUF)
 with the **OpenUncensored** refusal edit applied at load time as a GGUF LoRA. The ATX quant is unchanged (stock-aligned,
 built-in MTP); the edit is a rank-2 adapter on 78 tensors that was converted from the OpenUncensored PEFT adapter.
